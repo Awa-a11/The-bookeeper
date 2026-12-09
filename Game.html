@@ -10,40 +10,33 @@
 
 </canvas> -->
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bookeeper</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookeeper</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <style>
+        body {
+            margin: 0;
+            background-color: #d9c9aa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-body {
-    margin: 0;
-    background: #f0d1e6;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    font-family: monospace;
-}
-
-canvas {
-    width: min(100%, 1024px);
-    height: auto;
-    aspect-ratio: 16 / 9;
-    image-rendering: pixelated;  /*for images to stay pixalated*/
-    border: 6px solid #654d3b;
-    background: #f5dfb8;
-    cursor: pointer;
-}
-</style>
-
-
+        canvas {
+            width: 90%;
+            max-width: 1024px;
+            height: auto;
+            border: 5px solid #654d3b;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+    </style>
 </head>
 
 <body>
@@ -51,172 +44,412 @@ canvas {
 <canvas id="game"></canvas>
 
 <script>
-
-// ===============
-// 1. CANVAS SETUP
-// ================
-
 const canvas = document.querySelector("canvas");
 const c = canvas.getContext("2d");
 
 canvas.width = 1024;
 canvas.height = 576;
-
-c.imageSmoothingEnabled = false; //trying to not get smooth image because we do not want a 
-
-//================Remenberirng the the variables=================================
+c.imageSmoothingEnabled = false;
 let screen = "intro";
-
-let dialogueIndex = 0;
-let zoom = 0;
-
+let dialogueNumber = 0;
 let currentLevel = 0;
-let draggedBook = null;
 
-let completed = false;
+let draggedBook = null;
+let mouseX = 0;
+let mouseY = 0;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
 const levels = [1, 2, 3];
 
-//===
-
 const dialogue = [
-    "Oh, hello there! Welcome to my little bookstore!",
-    "I'm so glad you could come and help me today.",
-    "Tomorrow is our grand opening, but look at this mess!",
-    "We have books everywhere and so much to organize.",
-    "Could you help me get everything ready before opening?"
+    "Hello! Welcome to my little bookstore!",
+    "Tomorrow is our grand opening!",
+    "But I still have so many books to organize.",
+    "Could you help me get everything ready?"
 ];
 
-
 const originalBooks = [
-    {
-        letter: "G", color:"#e74c3c", colorName: "Red", hue: 0, size: 4 
-    },
-     {
-        letter: "A", color:"#f39c12", colorName: "Orange", hue: 1, size: 2 
-    },
-     {
-        letter: "F", color:"#f1c40f", colorName: "Yellow", hue: 2, size: 6 
-    },
-     {
-        letter: "C", color:"#2ecc71", colorName: "Green", hue: 3, size: 3 
-    },
-     {
-        letter: "B", color:"#3498db", colorName: "Blue", hue: 4, size: 5
-    },
-     {
-        letter: "E", color:"#4b0082", colorName: "Indigo", hue: 5, size: 1 
-    },
-     {
-        letter: "D", color:"#9b59b6", colorName: "Violet", hue: 6, size: 7 
-    },
-    
+    { letter: "G", color: "#e74c3c", colorName: "Red", hue: 0, size: 4 },
+    { letter: "A", color: "#f39c12", colorName: "Orange", hue: 1, size: 2 },
+    { letter: "F", color: "#f1c40f", colorName: "Yellow", hue: 2, size: 6 },
+    { letter: "C", color: "#2ecc71", colorName: "Green", hue: 3, size: 3 },
+    { letter: "B", color: "#3498db", colorName: "Blue", hue: 4, size: 5 },
+    { letter: "E", color: "#4b0082", colorName: "Indigo", hue: 5, size: 1 },
+    { letter: "D", color: "#9b59b6", colorName: "Violet", hue: 6, size: 7 }
 ];
 
 let books = [];
 
+const shelfPositions = [150, 270, 390, 510, 630, 750, 870];
+const shelfBottom = 425;
 
-
-function rectangle(x, y, w, h, color) {
+function rectangle(x, y, width, height, color) {
     c.fillStyle = color;
-    c.fillRect(x, y, w, h);
+    c.fillRect(x, y, width, height);
 }
 
-function text(message, x, y, size = 20, color = "#493b30") {
-
+function writeText(message, x, y, size, color = "#493b30") {
     c.fillStyle = color;
-    c.font = `${size}px monospace`;
-
+    c.font = size + "px monospace";
     c.fillText(message, x, y);
 }
 
-function pixelBorder(x, y, w, h, color) {
-    rectangle(x, y, w, h, color);
-    rectangle(x + 4, y + 4, w - 8, h - 8, "#f9e9cb");
+function button(x, y, width, height, message) {
+    rectangle(x, y, width, height, "#795c47");
+    rectangle(x + 4, y + 4, width - 8, height - 8, "#e8c99d");
+
+    c.fillStyle = "#493b30";
+    c.font = "17px monospace";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(message, x + width / 2, y + height / 2);
+
+    c.textAlign = "left";
+    c.textBaseline = "alphabetic";
 }
 
-drawStore() {
+//sprite of the store
+function drawStore() {
+    
     rectangle(0, 0, 1024, 576, "#e9cfa7");
-    rectangle(750, 175, 65, 110, "#a77c65");
-    text("BOOKEEPER", 412, 69, 25, "#fff1d5");
 
+    rectangle(365, 35, 294, 60, "#795c47");
+    writeText("BOOKEEPER", 410, 73, 28, "#fff1d5");
 }
 
-// DIALOGUE
-function drawDialogue() {
+function drawIntro() {
+    drawStore();
 
-    // Main dialogue panel
-    rectangle(65, 380, 894, 155, "#795c47");
-    rectangle(73, 388, 878, 139, "#fff1d5");
+    rectangle(70, 340, 884, 175, "#795c47");
+    rectangle(78, 348, 868, 159, "#f5e4c5");
 
-    // Name tag
-    rectangle(95, 365, 180, 35, "#a67d5b");
+    rectangle(105, 365, 180, 35, "#b98763");
+    writeText("BOOKSTORE OWNER", 116, 389, 15, "#fff1d5");
 
-    text("BOOKSTORE OWNER", 105, 388, 14, "#fff8e9");
+    writeText(dialogue[dialogueNumber], 120, 445, 22);
 
-    // Dialogue
-    text(dialogue[dialogueIndex], 105, 440, 19);
-
-    // Next button
-    button(805, 465, 115, 45, "NEXT >");
+    button(790, 455, 120, 40, "NEXT");
 }
 
+function drawLevelTitle() {
+    drawStore();
 
-// Level
-function startLevel() {
+    rectangle(180, 160, 664, 270, "#f5e4c5");
 
-    books = originalBooks.map(book => ({ ...book }));
+    let level = levels[currentLevel];
 
-    books.sort(() => Math.random() - 0.5); // to shuffle so it cannot be already solved
+    writeText("LEVEL " + level, 435, 220, 28);
 
-    completed = false;
-    draggedBook = null;
+    if (level === 1) {
+        writeText("Let's organize the book alphabet!", 245, 285, 19);
+        writeText("Put the books in order from A to Z", 285, 325, 17);
+    }
 
-    screen = "game";
+    if (level === 2) {
+        writeText("Let's organize the book by colour", 265, 285, 19);
+        writeText("Follow the colours of the rainbow", 290, 325, 17);
+    }
+
+    if (level === 4) {
+        writeText("Let's organize the books by size", 285, 285, 19);
+        writeText("Put the small book first", 325, 325, 17);
+    }
+
+    button(420, 365, 180, 45, "START WORKING");
 }
 
 function sortBooks() {
-
-    let sorted = [...books];
+    let correctOrder = [...books];
 
     if (levels[currentLevel] === 1) {
-
-        sorted.sort((a, b) =>
-            a.title.localeCompare(b.title)
-        );
-
+        correctOrder.sort((a, b) => a.letter.localeCompare(b.letter));
     }
 
-    else if (levels[currentLevel] === 2) {
-
-        sorted.sort((a, b) =>
-            a.hue - b.hue
-        );
-
+    if (levels[currentLevel] === 2) {
+        correctOrder.sort((a, b) => a.hue - b.hue);
     }
 
-    else if (levels[currentLevel] === 3) {
-
-        sorted.sort((a, b) =>
-            a.size - b.size
-        );
-
+    if (levels[currentLevel] === 4) {
+        correctOrder.sort((a, b) => a.size - b.size);
     }
 
-    return sorted;
+    return correctOrder;
 }
 
+function startLevel() {
+    books = [...originalBooks];
+
+    for (let i = books.length - 1; i > 0; i--) {
+        let randomPosition = Math.floor(Math.random() * (i + 1));
+
+        let temporaryBook = books[i];
+        books[i] = books[randomPosition];
+        books[randomPosition] = temporaryBook;
+    }
+
+    screen = "game";
+    draw();
+}
+
+function drawShelf() {
+    rectangle(80, 425, 864, 25, "#795c47");
+    rectangle(80, 450, 864, 15, "#b98763");
+
+    for (let i = 0; i < shelfPositions.length; i++) {
+        rectangle(shelfPositions[i] - 42, 275, 84, 145, "#d4b38b");
+    }
+}
+
+function drawBook(book, x, y, isDragging = false) {
+    let bookWidth = 70;
+    let bookHeight = 55 + book.size * 10;
+
+    rectangle(x, y, bookWidth, bookHeight, book.color);
 
 
+    c.fillStyle = "#fff8e8";
+    c.font = "bold 25px";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(book.letter, x + bookWidth / 2, y + bookHeight / 2);
 
+    c.textAlign = "left";
+    c.textBaseline = "alphabetic";
 
+    if (isDragging) {
+        c.strokeStyle = "#493b30";
+        c.lineWidth = 4;
+        c.strokeRect(x, y, bookWidth, bookHeight);
+    }
+}
+
+function drawInstructions() {
+    let level = levels[currentLevel];
+
+    if (level === 1) {
+        writeText("Arrange the books from A to Z", 300, 115, 22);
+    }
+
+    if (level === 2) {
+        writeText("Arrange the books in rainbow order", 285, 115, 22);
+        writeText("Red - Orange - Yellow - Green - Blue - Indigo - Violet", 160, 150, 15);
+    }
+
+    if (level === 4) {
+        writeText("Arrange the books from smallest to largest", 235, 115, 22);
+    }
+}
+
+function drawGame() {
+    drawStore();
+    drawInstructions();
+    drawShelf();
+
+    for (let i = 0; i < books.length; i++) {
+        if (i !== draggedBook) {
+            let bookWidth = 70;
+            let bookHeight = 55 + books[i].size * 10;
+
+            let bookX = shelfPositions[i] - bookWidth / 2;
+            let bookY = shelfBottom - bookHeight;
+
+            drawBook(books[i], bookX, bookY);
+        }
+    }
+
+    if (draggedBook !== null) {
+        let bookX = mouseX - dragOffsetX;
+        let bookY = mouseY - dragOffsetY;
+
+        drawBook(books[draggedBook], bookX, bookY, true);
+    }
+
+    button(425, 495, 175, 45, "CHECK SHELF");
+}
+
+function checkBooks() {
+    let correctOrder = sortBooks();
+    let isCorrect = true;
+
+    for (let i = 0; i < books.length; i++) {
+        if (books[i].letter !== correctOrder[i].letter) {
+            isCorrect = false;
+        }
+    }
+
+    if (isCorrect) {
+        screen = "complete";
+    } else {
+        alert("Not quite! Try organizing the books again.");
+    }
+
+    draw();
+}
+
+function drawComplete() {
+    drawGame();
+
+    rectangle(220, 160, 584, 260, "#f5e4c5");
+
+    writeText("WELL DONE!", 400, 225, 35);
+    writeText("The books are perfectly organized!", 290, 280, 19);
+
+    if (currentLevel < levels.length - 1) {
+        button(395, 335, 235, 50, "NEXT LEVEL");
+    } else {
+        button(395, 335, 235, 50, "FINISH GAME");
+    }
+}
+
+function drawEnding() {
+    drawStore();
+
+    rectangle(170, 160, 684, 270, "#f5e4c5");
+
+    writeText("THE BOOKSTORE IS READY!", 260, 235, 27);
+    writeText("Thank you for helping me!", 330, 290, 20);
+    writeText("Come back soon!", 395, 330, 18);
+}
+
+function draw() {
+    if (screen === "intro") {
+        drawIntro();
+    }
+
+    if (screen === "levelTitle") {
+        drawLevelTitle();
+    }
+
+    if (screen === "game") {
+        drawGame();
+    }
+
+    if (screen === "complete") {
+        drawComplete();
+    }
+
+    if (screen === "ending") {
+        drawEnding();
+    }
+}
+
+function getMousePosition(event) {
+    let rect = canvas.getBoundingClientRect();
+
+    mouseX = (event.clientX - rect.left) * (canvas.width / rect.width);
+    mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
+}
+
+canvas.addEventListener("pointerdown", function(event) {
+    getMousePosition(event);
+
+    if (screen === "intro") {
+        if (mouseX >= 790 && mouseX <= 910 && mouseY >= 455 && mouseY <= 495) {
+            dialogueNumber++;
+
+            if (dialogueNumber >= dialogue.length) {
+                screen = "levelTitle";
+            }
+        }
+
+        draw();
+        return;
+    }
+
+    if (screen === "levelTitle") {
+        if (mouseX >= 420 && mouseX <= 600 && mouseY >= 365 && mouseY <= 410) {
+            startLevel();
+        }
+
+        return;
+    }
+
+    if (screen === "game") {
+        if (mouseX >= 425 && mouseX <= 600 && mouseY >= 495 && mouseY <= 540) {
+            checkBooks();
+            return;
+        }
+
+        for (let i = 0; i < books.length; i++) {
+            let bookWidth = 70;
+            let bookHeight = 55 + books[i].size * 10;
+
+            let bookX = shelfPositions[i] - bookWidth / 2;
+            let bookY = shelfBottom - bookHeight;
+
+            if (
+                mouseX >= bookX &&
+                mouseX <= bookX + bookWidth &&
+                mouseY >= bookY &&
+                mouseY <= bookY + bookHeight
+            ) {
+                draggedBook = i;
+
+                dragOffsetX = mouseX - bookX;
+                dragOffsetY = mouseY - bookY;
+
+                canvas.setPointerCapture(event.pointerId);
+                break;
+            }
+        }
+
+        draw();
+        return;
+    }
+
+    if (screen === "complete") {
+        currentLevel++;
+
+        if (currentLevel >= levels.length) {
+            screen = "ending";
+        } else {
+            screen = "levelTitle";
+        }
+
+        draw();
+    }
+});
+
+canvas.addEventListener("pointermove", function(event) {
+    if (draggedBook !== null) {
+        getMousePosition(event);
+        draw();
+    }
+});
+
+canvas.addEventListener("pointerup", function(event) {
+    if (draggedBook === null) {
+        return;
+    }
+
+    getMousePosition(event);
+
+    if (mouseY >= 250 && mouseY <= 470 && mouseX >= 90 && mouseX <= 930) {
+        let closestPosition = 0;
+        let smallestDistance = 1000;
+
+        for (let i = 0; i < shelfPositions.length; i++) {
+            let distance = Math.abs(mouseX - shelfPositions[i]);
+
+            if (distance < smallestDistance) {
+                smallestDistance = distance;
+                closestPosition = i;
+            }
+        }
+
+        let temporaryBook = books[closestPosition];
+        books[closestPosition] = books[draggedBook];
+        books[draggedBook] = temporaryBook;
+    }
+
+    draggedBook = null;
+    draw();
+});
+
+draw();
 
 </script>
 
 </body>
 </html>
-
-
-
-
-
-
