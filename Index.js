@@ -1,4 +1,4 @@
-const canvas = document.querySelector('canvas')
+/*const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d')
 
 canvas.width = 1024
@@ -15,7 +15,7 @@ image.src = 'store.jpg'
 image.onload = () => {
     c.drawImage(image, 0, 0)
 }
-
+*/
 
 
 
