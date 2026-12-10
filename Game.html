@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,8 +8,9 @@
 
     <style>
         * {
-    box-sizing: border-box;
-    }
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             background-color: #decfdf;
@@ -43,9 +45,38 @@ canvas.width = 1024;
 canvas.height = 576;
 c.imageSmoothingEnabled = false;
 
+//===== BACKGROUND IMAGES
 
+const storeBackground = new Image();
+storeBackground.src = "background.jpg";
 
-let screen = "intro";
+const storefrontImage = new Image();
+storefrontImage.onload = function() {
+    draw();
+};
+storefrontImage.src = "storefront.jpg";
+
+const closedStoreImage = new Image();
+closedStoreImage.src = "closedstore.png";
+
+const ownerImage = new Image();
+ownerImage.src = "owner.png";
+
+const bookImages = {};
+
+const letters = ["A", "B", "C", "D", "E", "F", "G"];
+
+for (let letter of letters) {
+    bookImages[letter] = new Image();
+
+    bookImages[letter].onerror = function() {
+        console.log("Cannot find image: " + letter + ".png");
+    };
+
+    bookImages[letter].src = letter + ".png";
+}
+
+let screen = "start";
 let dialogueNumber = 0;
 let currentLevel = 0;
 let lives = 3;
@@ -58,14 +89,12 @@ let dragOffsetY = 0;
 
 const levels = [1, 2, 3];
 
-//==== Backgroung music
+//==== Background music
 
 //const backgroundMusic = new Audio("assets/audio/Backgroundmusic.mp3");
 
-///backgroundMusic.loop = true;
-///backgroundMusic.volume = 0.2;
-////--
-
+//backgroundMusic.loop = true;
+//backgroundMusic.volume = 0.2;
 
 //===Dialogue==//
 const dialogue = [
@@ -77,21 +106,22 @@ const dialogue = [
 
 //=====BOOKS=======
 const originalBooks = [
-    { letter: "G", color: "#e74c3c", colorName: "Red", hue: 0, size: 4 },
-    { letter: "A", color: "#f39c12", colorName: "Orange", hue: 1, size: 2 },
-    { letter: "F", color: "#f1c40f", colorName: "Yellow", hue: 2, size: 6 },
-    { letter: "C", color: "#2ecc71", colorName: "Green", hue: 3, size: 3 },
-    { letter: "B", color: "#3498db", colorName: "Blue", hue: 4, size: 5 },
-    { letter: "E", color: "#4b0082", colorName: "Indigo", hue: 5, size: 1 },
-    { letter: "D", color: "#9b59b6", colorName: "Violet", hue: 6, size: 7 }
+    { letter: "A", colorName: "Red", hue: 0, size: 1 },
+    { letter: "B", colorName: "Orange", hue: 1, size: 2 },
+    { letter: "C", colorName: "Yellow", hue: 2, size: 3 },
+    { letter: "D", colorName: "Green", hue: 3, size: 4 },
+    { letter: "E", colorName: "Blue", hue: 4, size: 5 },
+    { letter: "F", colorName: "Indigo", hue: 5, size: 6 },
+    { letter: "G", colorName: "Violet", hue: 6, size: 7 }
 ];
 
 let books = [];
 
-const shelfPositions = [150, 270, 390, 510, 630, 750, 870];
+const shelfPositions = [100, 237, 374, 522, 648, 785, 922];
 const shelfBottom = 425;
 
-// Drawing helper ~~~~ might not work
+// Drawing helper
+
 function rectangle(x, y, width, height, color) {
     c.fillStyle = color;
     c.fillRect(x, y, width, height);
@@ -108,7 +138,7 @@ function button(x, y, width, height, message) {
     rectangle(x + 4, y + 4, width - 8, height - 8, "#e8c99d");
 
     c.fillStyle = "#493b30";
-    c.font = "17px monospace";
+    c.font = "30px monospace";
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillText(message, x + width / 2, y + height / 2);
@@ -117,23 +147,55 @@ function button(x, y, width, height, message) {
     c.textBaseline = "alphabetic";
 }
 
+//===== START SCREEN =====
+
+function drawStart() {
+
+    if (storefrontImage.complete && storefrontImage.naturalWidth > 0) {
+        c.drawImage(storefrontImage, 0, 0, 1024, 576);
+    } else {
+        rectangle(0, 0, 1024, 576, "#e9cfa7");
+    }
+
+    button(390, 425, 245, 70, "PLAY");
+}
+
+//===== CLOSED STORE SCREEN =====
+
+function drawClosedStore() {
+
+    if (closedStoreImage.complete && closedStoreImage.naturalWidth > 0) {
+        c.drawImage(closedStoreImage, 0, 0, 1024, 576);
+    } else {
+        rectangle(0, 0, 1024, 576, "#493b30");
+    }
+
+    writeText("THANK YOU FOR VISITING!", 270, 490, 25, "#fff1d5");
+
+    button(390, 510, 245, 45, "BACK TO START");
+}
+
 //sprite of the store======STORE====
+
 function drawStore() {
-    
-    // the store
-    rectangle(0, 0, 1024, 576, "#e9cfa7");
 
-  //======THE CHARACTER
+    if (storeBackground.complete && storeBackground.naturalWidth > 0) {
+        c.drawImage(storeBackground, 0, 0, 1024, 576);
+    } else {
+        rectangle(0, 0, 1024, 576, "#e9cfa7");
+    }
 
-    rectangle(750, 175, 65, 110, "#a77c65");
+    //======THE CHARACTER
 
-    ///=====/MIGHT NEED TO REMOVE WHAT IS AT THE BOTTOM AFTER GETTING SPRITE
+    if (ownerImage.complete && ownerImage.naturalWidth > 0) {
+        c.drawImage(ownerImage, 700, 150, 130, 250);
+    }
 
     rectangle(365, 35, 294, 60, "#795c47");
-    writeText("BOOKEEPER", 410, 73, 28, "#fff1d5");   
-} 
+    writeText("BOOKEEPER", 410, 73, 28, "#fff1d5");
+}
 
-///==== INTRO/ DIALOGUE BOX
+//===== INTRO / DIALOGUE BOX
 
 function drawIntro() {
     drawStore();
@@ -144,12 +206,13 @@ function drawIntro() {
     rectangle(105, 365, 180, 35, "#b98763");
     writeText("BOOKSTORE OWNER", 116, 389, 15, "#fff1d5");
 
-    writeText(dialogue[dialogueNumber], 120, 445, 22);
+    writeText(dialogue[dialogueNumber], 120, 445, 30, "#3B0000");
 
-    button(790, 455, 120, 40, "NEXT >");
+    button(790, 455, 120, 45, "NEXT >");
 }
 
-///===== EACH LEVEL INTRO===
+//===== EACH LEVEL INTRO
+
 function drawLevelTitle() {
     drawStore();
 
@@ -160,24 +223,25 @@ function drawLevelTitle() {
     writeText("LEVEL " + level, 435, 220, 28);
 
     if (level === 1) {
-        writeText("Let's organize the book alphabet!", 245, 285, 19);
-        writeText("Put the books in order from A to Z", 285, 325, 17);
+        writeText("Let's organize the book alphabet!", 280, 285, 25, "#3B0000");
+        writeText("Put the books in order from A to Z", 280, 325, 25, "#3B0000");
     }
 
     if (level === 2) {
-        writeText("Let's organize the book by colour", 265, 285, 19);
-        writeText("Follow the colours of the rainbow", 290, 325, 17);
+        writeText("Let's organize the book by colour", 280, 285, 25, "#3B0000");
+        writeText("Follow the colours of the rainbow", 280, 325, 25, "#3B0000");
     }
 
     if (level === 3) {
-        writeText("Let's organize the books by size", 285, 285, 19);
-        writeText("Put the small book first", 325, 325, 17);
+        writeText("Let's organize the books by size", 280, 285, 25, "#3B0000");
+        writeText("Put the small book first", 280, 325, 25, "#3B0000");
     }
 
-    button(420, 365, 180, 45, "START WORK");
+    button(420, 365, 180, 60, "START WORK");
 }
 
-// SORTING RULE *** NEED TO  check again___
+// SORTING RULE
+
 function sortBooks() {
     let correctOrder = [...books];
 
@@ -196,11 +260,12 @@ function sortBooks() {
     return correctOrder;
 }
 
-//start a level 
+//start a level
 
 function startLevel() {
     books = [...originalBooks];
-    ////=== to randomise
+
+    //=== to randomise
     for (let i = books.length - 1; i > 0; i--) {
         let randomPosition = Math.floor(Math.random() * (i + 1));
 
@@ -223,20 +288,18 @@ function drawShelf() {
 }
 
 function drawBook(book, x, y, isDragging = false) {
-    let bookWidth = 70;
-    let bookHeight = 55 + book.size * 10;
 
-    rectangle(x, y, bookWidth, bookHeight, book.color);
+    let bookWidth = 100;
+    let bookHeight = 100 + book.size * 10;
 
+    // Get the image that matches the book's letter
+    let image = bookImages[book.letter];
 
-    c.fillStyle = "#fff8e8";
-    c.font = "bold 25px";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText(book.letter, x + bookWidth / 2, y + bookHeight / 2);
+    // Check if the image has loaded
+    if (image && image.complete && image.naturalWidth > 0) {
 
-    c.textAlign = "left";
-    c.textBaseline = "alphabetic";
+        c.drawImage(image, x, y, bookWidth, bookHeight);
+    }
 
     if (isDragging) {
         c.strokeStyle = "#493b30";
@@ -249,16 +312,17 @@ function drawInstructions() {
     let level = levels[currentLevel];
 
     if (level === 1) {
-        writeText("Arrange the books from A to Z", 300, 115, 22);
+        writeText("Arrange the books from A to Z", 250, 150, 35,"");
     }
 
     if (level === 2) {
-        writeText("Arrange the books in rainbow order", 285, 115, 22);
-        writeText("Red - Orange - Yellow - Green - Blue - Indigo - Violet", 160, 150, 15);
+        writeText("Arrange the books in rainbow order", 285, 115, 22, "");
+        writeText("Red ", 100, 150, 15, "");
     }
+    //- Orange - Yellow - Green - Blue - Indigo - Violet
 
     if (level === 3) {
-        writeText("Arrange the books from smallest to largest", 235, 115, 22);
+        writeText("Arrange the books from smallest to largest", 235, 115, 35, "");
     }
 }
 
@@ -267,11 +331,11 @@ function drawGame() {
     drawInstructions();
     drawShelf();
 
-
     for (let i = 0; i < books.length; i++) {
+
         if (i !== draggedBook) {
-            let bookWidth = 70;
-            let bookHeight = 55 + books[i].size * 10;
+            let bookWidth = 100;
+            let bookHeight = 100 + books[i].size * 10;
 
             let bookX = shelfPositions[i] - bookWidth / 2;
             let bookY = shelfBottom - bookHeight;
@@ -287,15 +351,16 @@ function drawGame() {
         drawBook(books[draggedBook], bookX, bookY, true);
     }
 
-    //button(425, 495, 175, 45, "CHECK SHELF");
     // Display lives remaining
-writeText("LIVES: " + "♥ ".repeat(lives), 810, 75, 22, "#9b3d45");
 
-button(425, 495, 175, 45, "CHECK SHELF");
-button(800, 495, 150, 45, "RESTART");
+    writeText("LIVES: " + "♥ ".repeat(lives), 810, 75, 28, "#FF073A");
+
+    button(350, 495, 175, 65, "CHECK");
+    button(800, 495, 150, 45, "RESTART");
 }
 
-///
+//===== CHECK BOOKS
+
 function checkBooks() {
     let correctOrder = sortBooks();
     let isCorrect = true;
@@ -311,19 +376,15 @@ function checkBooks() {
     } else {
         lives--;
 
-         if (lives <= 0) {
+        if (lives <= 0) {
             screen = "gameOver";
-         } else {
-        alert("Try organizing the books again. Lives remaining: " + lives);
-    }        
-
-       
+        } else {
+            alert("Try organizing the books again. Lives remaining: " + lives);
+        }
     }
 
     draw();
 }
-
-
 
 function drawComplete() {
     drawGame();
@@ -331,27 +392,32 @@ function drawComplete() {
     rectangle(220, 160, 584, 260, "#f5e4c5");
 
     writeText("WELL DONE!", 400, 225, 35);
-    writeText("The books are perfectly organized!", 290, 280, 19);
+    writeText("The books are perfectly organized!", 290, 280, 25);
 
     if (currentLevel < levels.length - 1) {
         button(395, 335, 235, 50, "NEXT LEVEL >");
     } else {
-        button(395, 335, 235, 50, "YOU WON!!");
+        writeText("You finished all the levels!", 330, 325, 22);
+        button(395, 365, 235, 50, "FINISH");
     }
 }
+
+//===== ENDING
 
 function drawEnding() {
     drawStore();
 
-    rectangle(170, 160, 684, 270, "#f5e4c5");
+    rectangle(170, 145, 684, 310, "#f5e4c5");
 
-    writeText("THE BOOKSTORE IS READY!", 260, 235, 27);
-    writeText("Thank you for helping me!", 330, 290, 20);
-    writeText("Come back soon!", 395, 330, 18);
-    button(390, 370, 240, 55, "PLAY AGAIN");
+    writeText("THE BOOKSTORE IS READY!", 260, 210, 27);
+    writeText("Thank you for helping me!", 330, 265, 20);
+    writeText("Come back soon!", 395, 305, 18);
 
-
+    button(260, 355, 220, 55, "PLAY AGAIN");
+    button(545, 355, 220, 55, "LEAVE STORE");
 }
+
+//===== GAME OVER
 
 function drawGameOver() {
     drawStore();
@@ -364,17 +430,25 @@ function drawGameOver() {
     button(395, 345, 235, 55, "TRY AGAIN");
 }
 
+//===== RESTART GAME
+
 function restartGame() {
     lives = 3;
     currentLevel = 0;
     dialogueNumber = 0;
     draggedBook = null;
-    screen = "intro";
+    screen = "start";
     draw();
 }
 
+//===== DRAW
 
 function draw() {
+
+    if (screen === "start") {
+        drawStart();
+    }
+
     if (screen === "intro") {
         drawIntro();
     }
@@ -394,10 +468,17 @@ function draw() {
     if (screen === "ending") {
         drawEnding();
     }
+
     if (screen === "gameOver") {
-    drawGameOver();
+        drawGameOver();
+    }
+
+    if (screen === "closedStore") {
+        drawClosedStore();
     }
 }
+
+//===== MOUSE POSITION
 
 function getMousePosition(event) {
     let rect = canvas.getBoundingClientRect();
@@ -406,13 +487,30 @@ function getMousePosition(event) {
     mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
 }
 
+//===== CLICKING AND DRAGGING
+
 canvas.addEventListener("pointerdown", function(event) {
     getMousePosition(event);
 
+    //===== START SCREEN
+
+    if (screen === "start") {
+        if (mouseX >= 390 && mouseX <= 635 &&
+            mouseY >= 425 && mouseY <= 495) {
+
+            screen = "intro";
+            dialogueNumber = 0;
+            draw();
+        }
+
+        return;
+    }
+
     if (screen === "intro") {
-        if (mouseX >= 790 && mouseX <= 910 && mouseY >= 455 && mouseY <= 495) {
-            
-            
+
+        if (mouseX >= 790 && mouseX <= 910 &&
+            mouseY >= 455 && mouseY <= 500) {
+
             dialogueNumber++;
 
             if (dialogueNumber >= dialogue.length) {
@@ -425,7 +523,10 @@ canvas.addEventListener("pointerdown", function(event) {
     }
 
     if (screen === "levelTitle") {
-        if (mouseX >= 420 && mouseX <= 600 && mouseY >= 365 && mouseY <= 410) {
+
+        if (mouseX >= 420 && mouseX <= 600 &&
+            mouseY >= 365 && mouseY <= 425) {
+
             startLevel();
         }
 
@@ -434,19 +535,24 @@ canvas.addEventListener("pointerdown", function(event) {
 
     if (screen === "game") {
 
-        if (mouseX >= 800 && mouseX <= 950 && mouseY >= 495 && mouseY <= 540) {
-        restartGame();
+        if (mouseX >= 800 && mouseX <= 950 &&
+            mouseY >= 495 && mouseY <= 540) {
+
+            restartGame();
             return;
         }
 
-        if (mouseX >= 425 && mouseX <= 600 && mouseY >= 495 && mouseY <= 540) {
+        if (mouseX >= 350 && mouseX <= 525 &&
+            mouseY >= 495 && mouseY <= 560) {
+
             checkBooks();
             return;
         }
 
         for (let i = 0; i < books.length; i++) {
-            let bookWidth = 70;
-            let bookHeight = 55 + books[i].size * 10;
+
+            let bookWidth = 100;
+            let bookHeight = 100 + books[i].size * 10;
 
             let bookX = shelfPositions[i] - bookWidth / 2;
             let bookY = shelfBottom - bookHeight;
@@ -472,38 +578,71 @@ canvas.addEventListener("pointerdown", function(event) {
     }
 
     if (screen === "complete") {
-        currentLevel++;
 
-        if (currentLevel >= levels.length) {
-            screen = "ending";
-        } else {
+        if (currentLevel < levels.length - 1) {
+            currentLevel++;
             screen = "levelTitle";
+        } else {
+            screen = "ending";
         }
 
         draw();
-
-
-        
+        return;
     }
 
-  // Try again button
-if (screen === "gameOver") {
-    if (mouseX >= 395 && mouseX <= 630 && mouseY >= 345 && mouseY <= 400) {
-        restartGame();
-    }
-    return;
-}
+    //===== GAME OVER
 
-// Play again button
-if (screen === "ending") {
-    if (mouseX >= 390 && mouseX <= 630 && mouseY >= 370 && mouseY <= 425) {
-        restartGame();
+    if (screen === "gameOver") {
+
+        if (mouseX >= 395 && mouseX <= 630 &&
+            mouseY >= 345 && mouseY <= 400) {
+
+            restartGame();
+        }
+
+        return;
     }
-}
+
+    //===== ENDING BUTTONS
+
+    if (screen === "ending") {
+
+        // Play again button
+        if (mouseX >= 260 && mouseX <= 480 &&
+            mouseY >= 355 && mouseY <= 410) {
+
+            restartGame();
+            return;
+        }
+
+        // Leave store button
+        if (mouseX >= 545 && mouseX <= 765 &&
+            mouseY >= 355 && mouseY <= 410) {
+
+            screen = "closedStore";
+            draw();
+            return;
+        }
+    }
+
+    //===== CLOSED STORE
+
+    if (screen === "closedStore") {
+
+        if (mouseX >= 390 && mouseX <= 635 &&
+            mouseY >= 510 && mouseY <= 555) {
+
+            restartGame();
+        }
+
+        return;
+    }
 });
 
+//===== DRAG BOOKS
 
 canvas.addEventListener("pointermove", function(event) {
+
     if (draggedBook !== null) {
         getMousePosition(event);
         draw();
@@ -511,17 +650,21 @@ canvas.addEventListener("pointermove", function(event) {
 });
 
 canvas.addEventListener("pointerup", function(event) {
+
     if (draggedBook === null) {
         return;
     }
 
     getMousePosition(event);
 
-    if (mouseY >= 250 && mouseY <= 470 && mouseX >= 90 && mouseX <= 930) {
+    if (mouseY >= 250 && mouseY <= 470 &&
+        mouseX >= 90 && mouseX <= 930) {
+
         let closestPosition = 0;
         let smallestDistance = 1000;
 
         for (let i = 0; i < shelfPositions.length; i++) {
+
             let distance = Math.abs(mouseX - shelfPositions[i]);
 
             if (distance < smallestDistance) {
@@ -539,9 +682,9 @@ canvas.addEventListener("pointerup", function(event) {
     draw();
 });
 
+//===== FIRST DRAW
+
 draw();
-
-
 
 </script>
 

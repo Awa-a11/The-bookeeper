@@ -1,20 +1,374 @@
 
 /* Main PAGE Html*/
-body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-    a {
-      color: #4da6ff;
-      margin-top: 20px;
-      text-decoration: none;
-    }
+:root {
+  --cream: #f5e8d3;
+  --brown: #513626;
+  --caramel: #b98559;
+  --sage: #78866b;
+  --light: #fffaf2;
+  --beige: #e8d5ba;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cream);
+  color: var(--brown);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.7;
+}
+
+/* Navigation */
+
+header {
+  background: var(--brown);
+  padding: 20px 6%;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.nav-links a {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.nav-links a:hover {
+  color: #d9b38c;
+}
+
+/* Homepage */
+
+.hero {
+  min-height: 580px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg, #39271e, #76513a
+  );
+  color: var(--cream);
+  text-align: center;
+  border-bottom: 8px solid var(--caramel);
+}
+
+.hero-content {
+  padding: 40px 20px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 8vw, 90px);
+  line-height: 1.2;
+  margin: 15px 0 25px;
+}
+
+.hero p {
+  font-size: 20px;
+}
+
+.eyebrow {
+  font-size: 12px !important;
+  letter-spacing: 4px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.play-button {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 15px 40px;
+  background: var(--sage);
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 6px;
+  box-shadow: 0 5px 0 #48533f;
+  transition: 0.2s;
+}
+
+.play-button:hover {
+  background: #65755a;
+  transform: translateY(-3px);
+}
+
+/* General Sections */
+
+section {
+  padding: 75px 8%;
+  text-align: center;
+}
+
+section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 5vw, 42px);
+  margin-bottom: 20px;
+}
+
+.description {
+  max-width: 750px;
+  margin: 0 auto;
+  font-size: 17px;
+}
+
+.alternate {
+  background: var(--light);
+}
+
+/* Feature Cards */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  max-width: 1050px;
+  margin: 40px auto 0;
+}
+
+.feature-card {
+  background: var(--beige);
+  padding: 35px 20px;
+  border: 1px solid #d2b99b;
+  border-radius: 12px;
+  transition: 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 20px #51362620;
+}
+
+.feature-card span {
+  font-size: 42px;
+}
+
+.feature-card h3 {
+  font-family: 'Playfair Display', serif;
+  margin: 12px 0;
+  font-size: 23px;
+}
+
+.feature-card p {
+  font-size: 15px;
+}
+
+/* Instructions */
+
+.instruction-box {
+  max-width: 650px;
+  margin: 30px auto 0;
+  background: var(--cream);
+  border-left: 5px solid var(--sage);
+  padding: 25px 35px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.instruction-box p {
+  padding: 12px 0;
+  border-bottom: 1px solid #d6c2a7;
+}
+
+.instruction-box p:last-child {
+  border-bottom: none;
+}
+
+/* Game Area */
+
+.game-container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: var(--brown);
+  padding: 12px;
+  border: 5px solid var(--caramel);
+  border-radius: 12px;
+}
+
+.game-placeholder {
+  min-height: 400px;
+  background: #39271e;
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-placeholder span {
+  font-size: 65px;
+}
+
+.game-placeholder h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+}
+
+canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: auto;
+}
+
+/* Screenshot Gallery */
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  max-width: 1050px;
+  margin: 35px auto 0;
+}
+
+.gallery-card {
+  background: var(--cream);
+  border: 1px solid #d2b99b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.image-placeholder {
+  height: 200px;
+  background: #d9c2a5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-card img {
+  width: 100%;
+  display: block;
+}
+
+.gallery-card h3 {
+  padding: 15px;
+  font-family: 'Playfair Display', serif;
+}
+
+/* Demo Video */
+
+.video-placeholder {
+  max-width: 800px;
+  aspect-ratio: 16 / 9;
+  margin: 30px auto 0;
+  background: var(--brown);
+  color: var(--cream);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-placeholder span {
+  font-size: 60px;
+}
+
+video, iframe {
+  max-width: 100%;
+  border: none;
+  border-radius: 10px;
+}
+
+/* Credits and Footer */
+
+.tools-heading {
+  margin-top: 40px;
+  margin-bottom: 10px;
+}
+
+footer {
+  background: var(--brown);
+  color: var(--cream);
+  text-align: center;
+  padding: 40px 20px;
+}
+
+footer h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+}
+
+footer p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Back to Top Button */
+
+#backToTop {
+  display: none;
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: var(--sage);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 700px) {
+  .features, .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    justify-content: center;
+  }
+
+  .nav-links {
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .hero {
+    min-height: 450px;
+  }
+
+  section {
+    padding: 50px 6%;
+  }
+
+  .game-placeholder {
+    min-height: 280px;
+  }
+}
+
 
 
