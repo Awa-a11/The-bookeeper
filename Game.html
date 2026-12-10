@@ -1,16 +1,3 @@
-
-<!--<style>
-    body{
-       background-color: white; 
-    }
-</style>
-<canvas>
-
-<script src="Index.js"> </script>
-
-</canvas> -->
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,9 +6,12 @@
     <title>Bookeeper</title>
 
     <style>
+        * {
+    box-sizing: border-box;
+    }
         body {
             margin: 0;
-            background-color: #d9c9aa;
+            background-color: #decfdf;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -34,7 +24,8 @@
             height: auto;
             border: 5px solid #654d3b;
             image-rendering: pixelated;
-            touch-action: none;
+            cursor: pointer;
+            background: #f5dfb8;
         }
     </style>
 </head>
@@ -47,12 +38,17 @@
 const canvas = document.querySelector("canvas");
 const c = canvas.getContext("2d");
 
+//==Canvas setup
 canvas.width = 1024;
 canvas.height = 576;
 c.imageSmoothingEnabled = false;
+
+
+
 let screen = "intro";
 let dialogueNumber = 0;
 let currentLevel = 0;
+let lives = 3;
 
 let draggedBook = null;
 let mouseX = 0;
@@ -62,6 +58,16 @@ let dragOffsetY = 0;
 
 const levels = [1, 2, 3];
 
+//==== Backgroung music
+
+//const backgroundMusic = new Audio("assets/audio/Backgroundmusic.mp3");
+
+///backgroundMusic.loop = true;
+///backgroundMusic.volume = 0.2;
+////--
+
+
+//===Dialogue==//
 const dialogue = [
     "Hello! Welcome to my little bookstore!",
     "Tomorrow is our grand opening!",
@@ -69,6 +75,7 @@ const dialogue = [
     "Could you help me get everything ready?"
 ];
 
+//=====BOOKS=======
 const originalBooks = [
     { letter: "G", color: "#e74c3c", colorName: "Red", hue: 0, size: 4 },
     { letter: "A", color: "#f39c12", colorName: "Orange", hue: 1, size: 2 },
@@ -84,6 +91,7 @@ let books = [];
 const shelfPositions = [150, 270, 390, 510, 630, 750, 870];
 const shelfBottom = 425;
 
+// Drawing helper ~~~~ might not work
 function rectangle(x, y, width, height, color) {
     c.fillStyle = color;
     c.fillRect(x, y, width, height);
@@ -109,14 +117,23 @@ function button(x, y, width, height, message) {
     c.textBaseline = "alphabetic";
 }
 
-//sprite of the store
+//sprite of the store======STORE====
 function drawStore() {
     
+    // the store
     rectangle(0, 0, 1024, 576, "#e9cfa7");
 
+  //======THE CHARACTER
+
+    rectangle(750, 175, 65, 110, "#a77c65");
+
+    ///=====/MIGHT NEED TO REMOVE WHAT IS AT THE BOTTOM AFTER GETTING SPRITE
+
     rectangle(365, 35, 294, 60, "#795c47");
-    writeText("BOOKEEPER", 410, 73, 28, "#fff1d5");
-}
+    writeText("BOOKEEPER", 410, 73, 28, "#fff1d5");   
+} 
+
+///==== INTRO/ DIALOGUE BOX
 
 function drawIntro() {
     drawStore();
@@ -129,9 +146,10 @@ function drawIntro() {
 
     writeText(dialogue[dialogueNumber], 120, 445, 22);
 
-    button(790, 455, 120, 40, "NEXT");
+    button(790, 455, 120, 40, "NEXT >");
 }
 
+///===== EACH LEVEL INTRO===
 function drawLevelTitle() {
     drawStore();
 
@@ -151,14 +169,15 @@ function drawLevelTitle() {
         writeText("Follow the colours of the rainbow", 290, 325, 17);
     }
 
-    if (level === 4) {
+    if (level === 3) {
         writeText("Let's organize the books by size", 285, 285, 19);
         writeText("Put the small book first", 325, 325, 17);
     }
 
-    button(420, 365, 180, 45, "START WORKING");
+    button(420, 365, 180, 45, "START WORK");
 }
 
+// SORTING RULE *** NEED TO  check again___
 function sortBooks() {
     let correctOrder = [...books];
 
@@ -170,16 +189,18 @@ function sortBooks() {
         correctOrder.sort((a, b) => a.hue - b.hue);
     }
 
-    if (levels[currentLevel] === 4) {
+    if (levels[currentLevel] === 3) {
         correctOrder.sort((a, b) => a.size - b.size);
     }
 
     return correctOrder;
 }
 
+//start a level 
+
 function startLevel() {
     books = [...originalBooks];
-
+    ////=== to randomise
     for (let i = books.length - 1; i > 0; i--) {
         let randomPosition = Math.floor(Math.random() * (i + 1));
 
@@ -236,7 +257,7 @@ function drawInstructions() {
         writeText("Red - Orange - Yellow - Green - Blue - Indigo - Violet", 160, 150, 15);
     }
 
-    if (level === 4) {
+    if (level === 3) {
         writeText("Arrange the books from smallest to largest", 235, 115, 22);
     }
 }
@@ -245,6 +266,7 @@ function drawGame() {
     drawStore();
     drawInstructions();
     drawShelf();
+
 
     for (let i = 0; i < books.length; i++) {
         if (i !== draggedBook) {
@@ -265,9 +287,15 @@ function drawGame() {
         drawBook(books[draggedBook], bookX, bookY, true);
     }
 
-    button(425, 495, 175, 45, "CHECK SHELF");
+    //button(425, 495, 175, 45, "CHECK SHELF");
+    // Display lives remaining
+writeText("LIVES: " + "♥ ".repeat(lives), 810, 75, 22, "#9b3d45");
+
+button(425, 495, 175, 45, "CHECK SHELF");
+button(800, 495, 150, 45, "RESTART");
 }
 
+///
 function checkBooks() {
     let correctOrder = sortBooks();
     let isCorrect = true;
@@ -281,11 +309,21 @@ function checkBooks() {
     if (isCorrect) {
         screen = "complete";
     } else {
-        alert("Not quite! Try organizing the books again.");
+        lives--;
+
+         if (lives <= 0) {
+            screen = "gameOver";
+         } else {
+        alert("Try organizing the books again. Lives remaining: " + lives);
+    }        
+
+       
     }
 
     draw();
 }
+
+
 
 function drawComplete() {
     drawGame();
@@ -296,9 +334,9 @@ function drawComplete() {
     writeText("The books are perfectly organized!", 290, 280, 19);
 
     if (currentLevel < levels.length - 1) {
-        button(395, 335, 235, 50, "NEXT LEVEL");
+        button(395, 335, 235, 50, "NEXT LEVEL >");
     } else {
-        button(395, 335, 235, 50, "FINISH GAME");
+        button(395, 335, 235, 50, "YOU WON!!");
     }
 }
 
@@ -310,7 +348,31 @@ function drawEnding() {
     writeText("THE BOOKSTORE IS READY!", 260, 235, 27);
     writeText("Thank you for helping me!", 330, 290, 20);
     writeText("Come back soon!", 395, 330, 18);
+    button(390, 370, 240, 55, "PLAY AGAIN");
+
+
 }
+
+function drawGameOver() {
+    drawStore();
+
+    rectangle(220, 155, 584, 280, "#f5e4c5");
+
+    writeText("GAME OVER", 390, 235, 38, "#FF0000");
+    writeText("You ran out of lives!", 345, 295, 21);
+
+    button(395, 345, 235, 55, "TRY AGAIN");
+}
+
+function restartGame() {
+    lives = 3;
+    currentLevel = 0;
+    dialogueNumber = 0;
+    draggedBook = null;
+    screen = "intro";
+    draw();
+}
+
 
 function draw() {
     if (screen === "intro") {
@@ -332,6 +394,9 @@ function draw() {
     if (screen === "ending") {
         drawEnding();
     }
+    if (screen === "gameOver") {
+    drawGameOver();
+    }
 }
 
 function getMousePosition(event) {
@@ -346,6 +411,8 @@ canvas.addEventListener("pointerdown", function(event) {
 
     if (screen === "intro") {
         if (mouseX >= 790 && mouseX <= 910 && mouseY >= 455 && mouseY <= 495) {
+            
+            
             dialogueNumber++;
 
             if (dialogueNumber >= dialogue.length) {
@@ -366,6 +433,12 @@ canvas.addEventListener("pointerdown", function(event) {
     }
 
     if (screen === "game") {
+
+        if (mouseX >= 800 && mouseX <= 950 && mouseY >= 495 && mouseY <= 540) {
+        restartGame();
+            return;
+        }
+
         if (mouseX >= 425 && mouseX <= 600 && mouseY >= 495 && mouseY <= 540) {
             checkBooks();
             return;
@@ -408,8 +481,27 @@ canvas.addEventListener("pointerdown", function(event) {
         }
 
         draw();
+
+
+        
     }
+
+  // Try again button
+if (screen === "gameOver") {
+    if (mouseX >= 395 && mouseX <= 630 && mouseY >= 345 && mouseY <= 400) {
+        restartGame();
+    }
+    return;
+}
+
+// Play again button
+if (screen === "ending") {
+    if (mouseX >= 390 && mouseX <= 630 && mouseY >= 370 && mouseY <= 425) {
+        restartGame();
+    }
+}
 });
+
 
 canvas.addEventListener("pointermove", function(event) {
     if (draggedBook !== null) {
@@ -448,6 +540,8 @@ canvas.addEventListener("pointerup", function(event) {
 });
 
 draw();
+
+
 
 </script>
 
